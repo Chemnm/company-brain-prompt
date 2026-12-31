@@ -1,0 +1,46 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Blue Table • Kitchen book</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#f5eddc;color:#163e32;font:16px/1.5 system-ui;padding:clamp(14px,4vw,44px)}header{border-top:6px solid #a0442b;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 0}h1,h2,h3{margin:0;font: bold 42px Georgia;letter-spacing:-1px}h2{font-size:32px;margin:26px 0 14px}h3{font-size:25px;letter-spacing:-.5px}small,aside{font:bold 12px/1.6 monospace;text-transform:uppercase;letter-spacing:1px;color:#96391f}input,button,textarea{font:inherit;border:1px solid #b4ad97;background:#fff9ed;color:inherit;padding:11px;border-radius:6px;min-width:0}input,textarea{width:100%}button,summary{cursor:pointer}button:hover,button[aria-pressed=true],#ask{background:#163e32;color:#fff8e9}nav,form{display:flex;gap:6px;margin-top:12px}nav{flex-wrap:wrap}nav button{font-size:14px;padding:10px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}article{padding:20px;background:#fff9eb;border-top:4px solid #b55436;box-shadow:0 3px 8px #49361712;overflow-wrap:anywhere}aside{margin-bottom:12px}details{border-top:1px dashed #b6a88c;padding:10px 0 0;font-size:14px}summary{color:#91341d;font-weight:bold}blockquote{margin:10px 0;white-space:pre-line}#ask{white-space:nowrap}textarea{height:200px}footer{margin-top:30px;padding:14px 0;border-top:1px solid #ab9e86;font-size:14px}
+#search{font-size:clamp(20px,3vw,24px);line-height:1.3;min-height:64px;padding:14px 16px;border:2px solid #163e32;border-radius:10px}
+#search::placeholder{color:#54675d;opacity:1}
+#search:focus{outline:3px solid #b55436;outline-offset:3px}
+</style>
+<header><h1>Blue Table</h1><small>Kitchen book<br>30 Dec 2026</small></header>
+<input id=search type=search placeholder="Search Blue Table" aria-label="Search all tickets and sources">
+<nav></nav>
+<h2 id=heading></h2><main></main>
+<footer><b>Ask about Blue Table</b><br>Copy your question and matching tickets to review before pasting into an AI.
+<form><input required id=q aria-label="Question" placeholder="What’s planned for Levi?"><button id=ask>Copy for AI</button></form><p role=status></p><textarea hidden readonly aria-label="Question and context"></textarea></footer>
+<script>
+const data=DATA_HERE;
+const el=s=>document.querySelector(s), search=el('#search'), nav=el('nav'), main=el('main')
+function add(parent,tag,value){let n=document.createElement(tag);n.textContent=value;parent.append(n);return n}
+const all=['Today','Guests','People','Projects','Prices','Decisions','How we work','Open questions','All']
+function show(tag){
+let term=search.value.trim().toLowerCase()
+let rows=data.filter(x=>term?JSON.stringify(x).toLowerCase().includes(term):tag==='All'||x.tags.includes(tag))
+for(let b of nav.children)b.setAttribute('aria-pressed',!term&&tag===b.textContent)
+el('#heading').textContent=term?'Results · '+rows.length:tag
+main.replaceChildren()
+if(!rows.length)add(main,'p','No matches. Try a name or a shorter phrase.')
+rows.forEach((x,i)=>{
+let a=add(main,'article','')
+add(a,'aside',String(i+1).padStart(2,'0')+' / '+(tag==='Today'&&!term&&!i?'First check':x.tags.filter(t=>t!=='Today').join(' · ')))
+add(a,'h3',x.title);add(a,'p',x.body)
+for(let [name,quote] of x.refs){let d=add(a,'details','');add(d,'summary',name);add(d,'blockquote',quote)}
+})
+}
+for(let t of all)add(nav,'button',t).onclick=()=>{search.value='';show(t)}
+search.oninput=()=>show('Today');show('Today')
+el('form').onsubmit=async e=>{
+e.preventDefault()
+let q=el('#q').value, words=q.toLowerCase().match(/[a-z0-9]+/g)||[]
+let keys=words.filter(w=>!('what which when where who how is it do we our are the and for about from with does have can today should need to on of in a s'.split(' ').includes(w)))
+let rows=data.map(x=>[x,keys.reduce((s,w)=>s+(JSON.stringify(x).toLowerCase().split(/[^a-z0-9]+/).includes(w)?1:0),0)]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(r=>r[0])
+let box=el('textarea'),status=el('[role=status]')
+if(!rows.length&&/today/i.test(q))rows=data.filter(x=>x.tags.includes('Today'))
+if(!rows.length){box.hidden=true;status.textContent='No matching tickets. Try adding a name or topic.';return}
+box.hidden=false;box.value=q+'\nAnswer only from these Blue Table notes as of 30 Dec 2026. Cite sources and flag uncertainty.\n'+rows.map(x=>x.title+' — '+x.body+' ('+x.refs.map(r=>r[0]).join(', ')+')').join('\n')
+try{await navigator.clipboard.writeText(box.value);status.textContent='Copied. Review the text below before sharing.'}catch{box.select();status.textContent='Copy the selected text below.'}
+}
+</script></html>

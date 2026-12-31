@@ -1,0 +1,9 @@
+/Inbox/
+/my exports/
+/.aws/
+/.codex/
+/.agents/
+.env*
+/.wrangler/
+/.browser-check/
+/Blue Table backup.zip

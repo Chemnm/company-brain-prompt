@@ -1,0 +1,8 @@
+/Inbox/
+/Vault/
+*.zip
+.env*
+
+.check-browser/
+com.google.Chrome.*/
+check.log
