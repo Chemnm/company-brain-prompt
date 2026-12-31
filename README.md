@@ -1,6 +1,6 @@
 # Build your own company brain
 
-What your company knows is spread over chats, notes and files. One prompt brings it together: [Claude Code](https://code.claude.com/docs/en/overview) or [Codex](https://developers.openai.com/codex) asks you a few questions, helps you get your chats out of Claude and ChatGPT, and builds linked pages with the source next to each fact. On top you get one screen to use it all with, in a look you choose.
+What your company knows is spread over chats, notes and files. One prompt brings it together: [Claude Code](https://code.claude.com/docs/en/overview) or [Codex](https://learn.chatgpt.com/docs/codex/cli) asks you a few questions, helps you get your chats out of Claude and ChatGPT, and builds linked pages with the source next to each fact. On top you get one screen to use it all with, in a look you choose.
 
 The prompt is free, and there is no sign-up.
 
